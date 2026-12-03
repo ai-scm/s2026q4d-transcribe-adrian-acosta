@@ -1,0 +1,18 @@
+services:
+  whisper:
+    build:
+      context: .
+      args:
+        MODEL_SIZE: small
+
+    container_name: whisper
+
+    volumes:
+      - ./media:/media
+
+    mem_limit: 4g
+
+    stdin_open: true
+    tty: true
+
+    command: sleep infinity
