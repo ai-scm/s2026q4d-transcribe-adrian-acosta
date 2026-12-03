@@ -1,5 +1,4 @@
 import json
-import os
 import subprocess
 import tempfile
 import shutil
@@ -28,7 +27,7 @@ class WhisperCppBackend(TranscriptionBackend):
 
         self.model_path = models_dir / f"ggml-{model_size}.bin"
         self.executable = executable
-        self.threads = threads or max(1, min(4, os.cpu_count() or 1))
+        self.threads = threads if threads is not None else 8
         self.backend = backend
 
         if not self.model_path.is_file():

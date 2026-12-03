@@ -35,3 +35,4 @@ def test_transcribe_uses_supported_no_prints_flag_and_reports_output(
 
     assert "--no-prints" in command
     assert "-no-prints" not in command
+    assert command[command.index("-t") + 1] == "8"
