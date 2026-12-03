@@ -1,23 +1,22 @@
-import shutil
+import os
+from pathlib import Path
+
+
+VULKAN_RENDER_NODE = Path("/dev/dri/renderD128")
 
 
 def detect_devices() -> dict[str, bool]:
-    """Report only host/container-visible acceleration devices."""
+    """Report GPU backends that are built and available to this container."""
     return {
-        "cuda": shutil.which("nvidia-smi") is not None,
-        "hip": shutil.which("rocm-smi") is not None,
-        "intel": shutil.which("sycl-ls") is not None,
+        "vulkan": (
+            os.environ.get("WHISPER_VULKAN_ENABLED") == "ON"
+            and VULKAN_RENDER_NODE.exists()
+            and os.access(VULKAN_RENDER_NODE, os.R_OK | os.W_OK)
+        ),
     }
 
 
 def select_device(requested: str = "auto") -> str:
     if requested != "auto":
         return requested
-    devices = detect_devices()
-    if devices["cuda"]:
-        return "cuda"
-    if devices["hip"]:
-        return "hip"
-    if devices["intel"]:
-        return "sycl"
-    return "cpu"
+    return "vulkan" if detect_devices()["vulkan"] else "cpu"

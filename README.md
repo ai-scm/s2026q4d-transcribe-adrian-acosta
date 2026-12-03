@@ -50,11 +50,20 @@ transcripción. Los archivos se montan en `/media` mediante Docker Compose.
 
 ## Aceleración GPU
 
-El MVP activo usa CPU. `--device auto` selecciona la opción disponible y cae a CPU. Los
-detalles de NVIDIA, AMD e Intel requieren imágenes Docker específicas con el backend GGML
-correspondiente y controladores compatibles en el host. Un fabricante detectado no implica
-que el contenedor tenga acceso usable al dispositivo. Estas variantes deben verificarse con
-hardware real antes de declararlas compatibles.
+La imagen predeterminada usa CPU. Para activar Vulkan en Linux (incluida la Radeon 680M
+integrada), expón el dispositivo gráfico del host y construye con el archivo de override:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.vulkan.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.vulkan.yml exec whisper vulkaninfo --summary
+docker compose -f docker-compose.yml -f docker-compose.vulkan.yml exec whisper transcribir /media/pelicula.mp4 --device vulkan
+```
+
+`--device auto` elige Vulkan si la imagen fue construida con ese backend y el nodo
+`/dev/dri/renderD128` está accesible; si no, usa CPU. Se puede seleccionar CPU explícitamente
+con `--device cpu`. Los controladores AMD y Mesa deben estar instalados en el host. La
+aceleración debe confirmarse en el hardware real y no se garantiza que sea siempre más rápida
+que CPU.
 
 ## Procesamiento de archivos largos
 

@@ -1,0 +1,11 @@
+services:
+  whisper:
+    build:
+      args:
+        WHISPER_VULKAN: "ON"
+
+    environment:
+      WHISPER_VULKAN_ENABLED: "ON"
+
+    devices:
+      - /dev/dri:/dev/dri

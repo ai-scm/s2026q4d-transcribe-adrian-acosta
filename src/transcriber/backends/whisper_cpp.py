@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 
 from transcriber.backends.base import TranscriptSegment, TranscriptionBackend
+from transcriber.hardware import detect_devices
 
 
 SUPPORTED_MODELS = {"tiny", "base", "small", "medium", "large-v3"}
@@ -34,6 +35,11 @@ class WhisperCppBackend(TranscriptionBackend):
             raise FileNotFoundError(
                 f"Whisper model is not available: {self.model_path}. "
                 "Build the image with that model or mount /models containing it."
+            )
+        if backend == "vulkan" and not detect_devices()["vulkan"]:
+            raise RuntimeError(
+                "Vulkan is not enabled or /dev/dri/renderD128 is unavailable. "
+                "Use docker-compose.vulkan.yml and rebuild the image."
             )
         if Path(executable).is_absolute() and not Path(executable).is_file():
             raise FileNotFoundError("whisper-cli was not found")

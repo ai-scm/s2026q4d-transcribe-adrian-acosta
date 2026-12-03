@@ -22,7 +22,7 @@ def main() -> None:
     parser.add_argument("--model", default="small")
     parser.add_argument(
         "--device",
-        choices=["auto", "cpu", "cuda", "hip", "vulkan", "sycl"],
+        choices=["auto", "cpu", "vulkan"],
         default="auto",
     )
     parser.add_argument("--chunk-seconds", type=int, default=300)
@@ -48,6 +48,7 @@ def main() -> None:
     started_at = time.perf_counter()
     try:
         selected_device = select_device(args.device)
+        print(f"Device: {selected_device}")
         transcribe_file(
             source=source,
             output=output,
