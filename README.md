@@ -14,7 +14,7 @@ docker compose exec whisper transcribir /media/pelicula.mp4 --force
 ```
 
 La transcripción crea `/media/pelicula.sub` junto al archivo de entrada. El resultado usa
-SubViewer 2.0, no MicroDVD.
+SubViewer 2.0, no MicroDVD. Al terminar, el CLI muestra el tiempo total de procesamiento.
 
 ## Opciones
 

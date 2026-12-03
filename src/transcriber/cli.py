@@ -1,9 +1,17 @@
 import argparse
 import sys
+import time
 from pathlib import Path
 
 from transcriber.engine import transcribe_file
 from transcriber.hardware import select_device
+
+
+def format_elapsed_time(elapsed_seconds: float) -> str:
+    total_seconds = round(max(0.0, elapsed_seconds))
+    hours, remainder = divmod(total_seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
 
 def main() -> None:
@@ -37,6 +45,7 @@ def main() -> None:
 
     print(f"Input: {source}")
     print(f"Output: {output}")
+    started_at = time.perf_counter()
     try:
         selected_device = select_device(args.device)
         transcribe_file(
@@ -54,6 +63,9 @@ def main() -> None:
         if output.exists():
             output.unlink()
         sys.exit(1)
+    finally:
+        elapsed = time.perf_counter() - started_at
+        print(f"Total processing time: {format_elapsed_time(elapsed)}")
 
 
 if __name__ == "__main__":
