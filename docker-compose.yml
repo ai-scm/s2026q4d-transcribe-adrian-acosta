@@ -2,6 +2,7 @@ services:
   whisper:
     build:
       context: .
+      dockerfile: Dockerfile
       args:
         MODEL_SIZE: small
 
