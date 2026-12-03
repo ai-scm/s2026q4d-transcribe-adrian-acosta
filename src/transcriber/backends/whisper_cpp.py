@@ -54,7 +54,7 @@ class WhisperCppBackend(TranscriptionBackend):
                 "-tp", "0",
                 "-nf",
                 "-sns",
-                "-no-prints",
+                "--no-prints",
                 "-oj",
                 "-of", str(base),
             ]
@@ -73,7 +73,11 @@ class WhisperCppBackend(TranscriptionBackend):
 
             json_path = base.with_suffix(".json")
             if not json_path.is_file():
-                raise RuntimeError("whisper-cli did not produce its JSON result")
+                details = result.stderr.strip() or result.stdout.strip()
+                message = "whisper-cli did not produce its JSON result"
+                if details:
+                    message = f"{message}: {details}"
+                raise RuntimeError(message)
 
             data = json.loads(json_path.read_text(encoding="utf-8"))
 
